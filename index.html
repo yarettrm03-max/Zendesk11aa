@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Automatización de Tickets WhatsApp</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+        
+        /* Header con autor */
+        .header {
+            background: var(--gradient-1);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: moveGrid 20s linear infinite;
+        }
+        
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin-bottom: 1rem;
+        }
+        
+        .author-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(255,255,255,0); }
+        }
+        
+        .author-badge::before {
+            content: '👤';
+            font-size: 1.2rem;
+        }
+        
+        /* Navegación */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: #e2e8f0;
+            color: #64748b;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .nav-tab.active {
+            background: var(--gradient-1);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+        }
+        
+        /* Contenido principal */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Sección: Reloj de Automatización */
+        .clock-container {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .clock-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--dark);
+        }
+        
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin: 3rem 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            transform: translateY(-50%);
+            z-index: 0;
+        }
+        
+        .timeline-progress {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 8px;
+            background: var(--gradient-1);
+            border-radius: 4px;
+            transform: translateY(-50%);
+            z-index: 1;
+            transition: width 0.5s;
+            width: 0%;
+        }
+        
+        .time-node {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .time-node:hover {
+            transform: scale(1.1);
+        }
+        
+        .time-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .time-node.active .time-circle {
+            border-color: var(--primary);
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 0 30px rgba(99,102,241,0.5);
+        }
+        
+        .time-node.completed .time-circle {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+        
+        .time-label {
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .time-node.active .time-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .action-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 5px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            display: none;
+        }
+        
+        .action-card.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .action-card h3 {
+            color: #0369a1;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .simulation-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.6);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--dark);
+            border: 2px solid #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        /* Sección: Semáforo de Estados */
+        .traffic-light-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .status-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid transparent;
+        }
+        
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            transition: height 0.3s;
+        }
+        
+        .status-card.open::before { background: var(--success); }
+        .status-card.pending::before { background: var(--warning); }
+        .status-card.onhold::before { background: #3b82f6; }
+        
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .status-card.active {
+            border-color: currentColor;
+        }
+        
+        .status-card.open { color: var(--success); }
+        .status-card.pending { color: var(--warning); }
+        .status-card.onhold { color: #3b82f6; }
+        
+        .status-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: all 0.3s;
+        }
+        
+        .status-card.open .status-icon { background: #d1fae5; }
+        .status-card.pending .status-icon { background: #fef3c7; }
+        .status-card.onhold .status-icon { background: #dbeafe; }
+        
+        .status-card:hover .status-icon {
+            transform: rotate(360deg) scale(1.1);
+        }
+        
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .status-desc {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .status-details {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed #e2e8f0;
+            display: none;
+        }
+        
+        .status-card.active .status-details {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+        
+        .detail-item::before {
+            content: '✓';
+            width: 20px;
+            height: 20px;
+            background: currentColor;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        
+        /* Sección: Reglas de Oro */
+        .rules-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .rules-container { grid-template-columns: 1fr; }
+        }
+        
+        .rule-box {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rule-box.correct {
+            border-top: 5px solid var(--success);
+        }
+        
+        .rule-box.incorrect {
+            border-top: 5px solid var(--danger);
+        }
+        
+        .rule-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .rule-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .rule-box.correct .rule-icon {
+            background: #d1fae5;
+            color: var(--success);
+        }
+        
+        .rule-box.incorrect .rule-icon {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .rule-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .rule-content {
+            color: #475569;
+            line-height: 1.8;
+        }
+        
+        .rule-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+        
+        .rule-box.correct .rule-item {
+            border-left-color: var(--success);
+        }
+        
+        .rule-box.incorrect .rule-item {
+            border-left-color: var(--danger);
+        }
+        
+        .rule-item strong {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: var(--dark);
+        }
+        
+        /* Sección: Quiz */
+        .quiz-container {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        
+        .quiz-progress {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .quiz-progress-bar {
+            height: 100%;
+            background: var(--gradient-1);
+            transition: width 0.3s;
+            width: 0%;
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .option {
+            padding: 1.5rem;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .option:hover {
+            border-color: var(--primary);
+            background: #f0f9ff;
+            transform: translateX(5px);
+        }
+        
+        .option.correct {
+            border-color: var(--success);
+            background: #d1fae5;
+        }
+        
+        .option.incorrect {
+            border-color: var(--danger);
+            background: #fee2e2;
+        }
+        
+        .option-letter {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #64748b;
+            flex-shrink: 0;
+        }
+        
+        .option:hover .option-letter {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .option.correct .option-letter {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+        
+        .option.incorrect .option-letter {
+            border-color: var(--danger);
+            background: var(--danger);
+            color: white;
+        }
+        
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 5px solid var(--success);
+        }
+        
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 5px solid var(--danger);
+        }
+        
+        .quiz-score {
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 3rem;
+            font-weight: 800;
+            box-shadow: 0 10px 30px rgba(99,102,241,0.4);
+        }
+        
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        /* Sección: Checklist */
+        .checklist-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .checklist-container { grid-template-columns: 1fr; }
+        }
+        
+        .checklist-box {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        
+        .checklist-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid;
+        }
+        
+        .checklist-box.success .checklist-header {
+            border-color: var(--success);
+        }
+        
+        .checklist-box.error .checklist-header {
+            border-color: var(--danger);
+        }
+        
+        .checklist-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .checklist-box.success .checklist-icon {
+            background: #d1fae5;
+            color: var(--success);
+        }
+        
+        .checklist-box.error .checklist-icon {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .checklist-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: #f8fafc;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .checklist-item:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+        }
+        
+        .checklist-item.checked {
+            background: #d1fae5;
+            opacity: 0.7;
+        }
+        
+        .checklist-item.checked .check-text {
+            text-decoration: line-through;
+        }
+        
+        .check-box {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        
+        .checklist-item:hover .check-box {
+            border-color: var(--primary);
+        }
+        
+        .checklist-item.checked .check-box {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        
+        .check-text {
+            font-size: 0.95rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+        
+        .check-text strong {
+            display: block;
+            color: var(--dark);
+            margin-bottom: 0.2rem;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .footer-text {
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .signature {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #334155;
+            font-style: italic;
+            opacity: 0.6;
+        }
+        
+        /* Animaciones adicionales */
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-ring {
+            position: relative;
+        }
+        
+        .pulse-ring::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid currentColor;
+            animation: pulseRing 2s infinite;
+        }
+        
+        @keyframes pulseRing {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .timeline { flex-direction: column; gap: 2rem; }
+            .timeline::before { display: none; }
+            .time-node { width: 100%; }
+            .clock-container, .quiz-container { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>🎫 Simulador de Automatización de Tickets</h1>
+            <p>Guía interactiva para una gestión eficiente y ágil de estados 'Pendiente'</p>
+            <div class="author-badge">
+                <span>Desarrollado por: <strong>Yarett Rivera</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="showSection('clock')">⏰ Reloj de Automatización</button>
+        <button class="nav-tab" onclick="showSection('traffic')">🚦 Semáforo de Estados</button>
+        <button class="nav-tab" onclick="showSection('rules')">📋 Reglas de Oro</button>
+        <button class="nav-tab" onclick="showSection('checklist')">✅ Checklist</button>
+        <button class="nav-tab" onclick="showSection('quiz')">🎯 Quiz de Práctica</button>
+    </nav>
+
+    <main class="main-content">
+        <!-- Sección: Reloj de Automatización -->
+        <section id="clock" class="section active">
+            <div class="clock-container">
+                <h2 class="clock-title">El Reloj de la Automatización: 1, 2, 3... ¡Listo!</h2>
+                <p style="text-align: center; color: #64748b; margin-bottom: 2rem;">
+                    Simula el ciclo de vida de un ticket en estado PENDING. Haz clic en cada etapa para ver qué sucede.
+                </p>
+                
+                <div class="timeline">
+                    <div class="timeline-progress" id="timelineProgress"></div>
+                    
+                    <div class="time-node" id="node1" onclick="activateNode(1)">
+                        <div class="time-circle">1h</div>
+                        <div class="time-label">Recordatorio Amigable</div>
+                    </div>
+                    
+                    <div class="time-node" id="node2" onclick="activateNode(2)">
+                        <div class="time-circle">2h</div>
+                        <div class="time-label">Aviso de Cortesía</div>
+                    </div>
+                    
+                    <div class="time-node" id="node3" onclick="activateNode(3)">
+                        <div class="time-circle">3h</div>
+                        <div class="time-label">Cierre Estratégico</div>
+                    </div>
+                </div>
+
+                <div id="action1" class="action-card">
+                    <h3>🔔 1 Hora - Recordatorio Amigable</h3>
+                    <p><strong>Mensaje automático:</strong> "Seguimos aquí para ayudarte"</p>
+                    <p>El sistema envía un recordatorio suave al alumno indicando que estamos esperando su respuesta para continuar con la gestión de su caso.</p>
+                </div>
+
+                <div id="action2" class="action-card">
+                    <h3>⚠️ 2 Horas - Aviso de Cortesía</h3>
+                    <p><strong>Mensaje automático:</strong> "Cerraremos pronto si no hay respuesta"</p>
+                    <p>Se notifica al alumno que el ticket será cerrado automáticamente si no recibimos respuesta en la siguiente hora. Esto crea urgencia positiva.</p>
+                </div>
+
+                <div id="action3" class="action-card">
+                    <h3>🔒 3 Horas - Cierre Estratégico</h3>
+                    <p><strong>Acción:</strong> El ticket pasa automáticamente a estado SOLVED</p>
+                    <p>Sin respuesta del alumno, el sistema cierra el ticket estratégicamente. Si el alumno escribe después, el ticket se reabre automáticamente.</p>
+                </div>
+
+                <div class="simulation-controls">
+                    <button class="btn btn-primary" onclick="startSimulation()">
+                        ▶️ Iniciar Simulación
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetSimulation()">
+                        🔄 Reiniciar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Semáforo de Estados -->
+        <section id="traffic" class="section">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 1rem;">Semáforo de Estados: ¿Dónde está el ticket?</h2>
+            <p style="text-align: center; color: #64748b; margin-bottom: 2rem;">
+                Haz clic en cada estado para entender cuándo usarlo y qué implica.
+            </p>
+            
+            <div class="traffic-light-container">
+                <div class="status-card open" onclick="toggleStatus(this, 'open')">
+                    <div class="status-icon">✓</div>
+                    <h3 class="status-title">OPEN</h3>
+                    <p class="status-desc">El asesor tiene la palabra. El SLA está activo.</p>
+                    <div class="status-details">
+                        <div class="detail-item">Estás trabajando activamente en el caso</div>
+                        <div class="detail-item">El tiempo de respuesta corre</div>
+                        <div class="detail-item">Usa este estado mientras investigas o resuelves</div>
+                        <div class="detail-item">Cambia a PENDING solo si necesitas datos del alumno</div>
+                    </div>
+                </div>
+
+                <div class="status-card pending" onclick="toggleStatus(this, 'pending')">
+                    <div class="status-icon">⏸</div>
+                    <h3 class="status-title">PENDING</h3>
+                    <p class="status-desc">Esperamos al alumno. El SLA se pausa. ¡Activa robots!</p>
+                    <div class="status-details">
+                        <div class="detail-item">Solo usar si necesitas algo del alumno para avanzar</div>
+                        <div class="detail-item">El tiempo de respuesta se detiene</div>
+                        <div class="detail-item">Los robots de automatización se activan (3h)</div>
+                        <div class="detail-item">Si el alumno escribe, vuelve a OPEN automáticamente</div>
+                    </div>
+                </div>
+
+                <div class="status-card onhold" onclick="toggleStatus(this, 'onhold')">
+                    <div class="status-icon">⏰</div>
+                    <h3 class="status-title">ON-HOLD</h3>
+                    <p class="status-desc">Proceso interno (pagos/universidad). SLA activo. Sin robots.</p>
+                    <div class="status-details">
+                        <div class="detail-item">Para trámites internos que no dependen del alumno</div>
+                        <div class="detail-item">El tiempo de respuesta sigue corriendo</div>
+                        <div class="detail-item">No hay automatización de cierre</div>
+                        <div class="detail-item">Usar para gestiones con universidad o pagos</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Reglas de Oro -->
+        <section id="rules" class="section">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 1rem;">Reglas de Oro: El Uso Correcto de 'PENDING'</h2>
+            <p style="text-align: center; color: #64748b; margin-bottom: 2rem;">
+                Aprende cuándo sí y cuándo NO usar el estado PENDING.
+            </p>
+            
+            <div class="rules-container">
+                <div class="rule-box correct">
+                    <div class="rule-header">
+                        <div class="rule-icon">✓</div>
+                        <h3 class="rule-title">USA PENDING</h3>
+                    </div>
+                    <div class="rule-content">
+                        <div class="rule-item">
+                            <strong>Solo si necesitas algo del alumno</strong>
+                            Cuando requieres un documento, dato o confirmación para poder avanzar con el caso.
+                        </div>
+                        <div class="rule-item">
+                            <strong>Reapertura automática</strong>
+                            Si el alumno escribe, el ticket vuelve a OPEN solo. No necesitas estar pendiente.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rule-box incorrect">
+                    <div class="rule-header">
+                        <div class="rule-icon">✕</div>
+                        <h3 class="rule-title">NO USES PENDING</h3>
+                    </div>
+                    <div class="rule-content">
+                        <div class="rule-item">
+                            <strong>Si el alumno ya respondió</strong>
+                            Si el trabajo es tuyo, mantén el ticket en OPEN y responde.
+                        </div>
+                        <div class="rule-item">
+                            <strong>Alerta: No olvides tickets en PENDING</strong>
+                            El sistema los cerrará en 3 horas si no hay respuesta del alumno.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Checklist -->
+        <section id="checklist" class="section">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 1rem;">Checklist de Éxito y Errores a Evitar</h2>
+            <p style="text-align: center; color: #64748b; margin-bottom: 2rem;">
+                Marca los items para verificar tu proceso antes de cambiar un ticket a PENDING.
+            </p>
+            
+            <div class="checklist-container">
+                <div class="checklist-box success">
+                    <div class="checklist-header">
+                        <div class="checklist-icon">✓</div>
+                        <h3 class="checklist-title">Checklist de Éxito</h3>
+                    </div>
+                    
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="check-box"></div>
+                        <div class="check-text">
+                            <strong>1. Sé Claro</strong>
+                            Explica exactamente qué documento o dato necesitas.
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="check-box"></div>
+                        <div class="check-text">
+                            <strong>2. Pide Todo</strong>
+                            Evita el 'ping-pong' pidiendo todo en un solo mensaje.
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="check-box"></div>
+                        <div class="check-text">
+                            <strong>3. Confirma Recepción</strong>
+                            Asegúrate de que el alumno entendió qué debe enviar.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-box error">
+                    <div class="checklist-header">
+                        <div class="checklist-icon">✕</div>
+                        <h3 class="checklist-title">Errores a Evitar</h3>
+                    </div>
+                    
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="check-box"></div>
+                        <div class="check-text">
+                            <strong>Error #3: PENDING sin pedido</strong>
+                            No dejes la tarea en pausa sin una acción clara para el estudiante.
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="check-box"></div>
+                        <div class="check-text">
+                            <strong>Error #4: PENDING como pausa interna</strong>
+                            PENDING es solo para esperar información del alumno, no para uso interno.
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-item" onclick="toggleCheck(this)">
+                        <div class="check-box"></div>
+                        <div class="check-text">
+                            <strong>Error #5: Olvidar el tiempo</strong>
+                            Recuerda: 3 horas y el ticket se cierra automáticamente.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Quiz -->
+        <section id="quiz" class="section">
+            <div class="quiz-container">
+                <div class="quiz-progress">
+                    <div class="quiz-progress-bar" id="quizProgress"></div>
+                </div>
+                
+                <div id="quizContent">
+                    <div class="question" id="questionText">
+                        ¿Listo para poner a prueba tus conocimientos?
+                    </div>
+                    <div class="options" id="optionsContainer">
+                        <button class="btn btn-primary" onclick="startQuiz()" style="justify-content: center;">
+                            🚀 Comenzar Quiz
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="quizFeedback" class="feedback"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-brand">Eficiencia & Agilidad en el Soporte</div>
+        <p class="footer-text">
+            Esta aplicación interactiva fue diseñada para capacitar al equipo de soporte en la gestión 
+            eficiente de tickets de WhatsApp mediante la automatización inteligente de estados.
+        </p>
+        <div class="signature">
+            Creado con 💜 por <strong>Yarett Rivera</strong> | 2026
+        </div>
+    </footer>
+
+    <script>
+        // Datos del quiz
+        const quizQuestions = [
+            {
+                question: "Un alumno te envió su documento de identidad pero falta la firma. ¿Qué estado usas?",
+                options: [
+                    { text: "OPEN - Sigo trabajando en el caso", correct: false },
+                    { text: "PENDING - Necesito que reenvíe el documento firmado", correct: true },
+                    { text: "ON-HOLD - Espero a que el sistema procese", correct: false }
+                ],
+                feedback: "¡Correcto! Como necesitas que el alumno envíe un nuevo documento, usas PENDING para pausar el SLA y activar los recordatorios automáticos."
+            },
+            {
+                question: "Llevas 2 horas esperando respuesta del alumno en estado PENDING. ¿Qué sucede?",
+                options: [
+                    { text: "El sistema envía un aviso de cortesía de cierre próximo", correct: true },
+                    { text: "El ticket se cierra automáticamente", correct: false },
+                    { text: "El SLA se reactiva", correct: false }
+                ],
+                feedback: "¡Exacto! A las 2 horas el sistema envía el aviso: 'Cerraremos pronto si no hay respuesta'. El cierre ocurre a la hora 3."
+            },
+            {
+                question: "Necesitas verificar un pago con el departamento de finanzas (proceso interno). ¿Qué estado usas?",
+                options: [
+                    { text: "PENDING - Pauso el ticket", correct: false },
+                    { text: "ON-HOLD - Proceso interno, SLA activo", correct: true },
+                    { text: "OPEN - Dejo el ticket abierto", correct: false }
+                ],
+                feedback: "¡Correcto! ON-HOLD es para procesos internos donde el SLA sigue activo. PENDING es solo cuando esperas respuesta del alumno."
+            },
+            {
+                question: "El alumno responde un ticket que estaba en PENDING. ¿Qué ocurre?",
+                options: [
+                    { text: "Nada, sigue en PENDING", correct: false },
+                    { text: "El ticket vuelve automáticamente a OPEN", correct: true },
+                    { text: "Se cierra el ticket", correct: false }
+                ],
+                feedback: "¡Así es! La reapertura es automática. Cuando el alumno escribe, el ticket vuelve a OPEN sin intervención manual."
+            },
+            {
+                question: "¿Cuánto tiempo tiene un alumno para responder antes de que el ticket se cierre automáticamente en PENDING?",
+                options: [
+                    { text: "1 hora", correct: false },
+                    { text: "2 horas", correct: false },
+                    { text: "3 horas", correct: true }
+                ],
+                feedback: "¡Correcto! El ciclo completo es: 1h (recordatorio), 2h (aviso), 3h (cierre automático a SOLVED)."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        // Navegación
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Reloj de automatización
+        let simulationInterval;
+        let currentNode = 0;
+
+        function activateNode(node) {
+            document.querySelectorAll('.action-card').forEach(c => c.classList.remove('active'));
+            document.getElementById(`action${node}`).classList.add('active');
+            
+            document.querySelectorAll('.time-node').forEach((n, i) => {
+                if (i < node) {
+                    n.classList.add('completed');
+                    n.classList.remove('active');
+                } else if (i === node - 1) {
+                    n.classList.add('active');
+                } else {
+                    n.classList.remove('active', 'completed');
+                }
+            });
+            
+            const progress = ((node - 1) / 2) * 100;
+            document.getElementById('timelineProgress').style.width = `${progress}%`;
+        }
+
+        function startSimulation() {
+            resetSimulation();
+            currentNode = 1;
+            
+            simulationInterval = setInterval(() => {
+                if (currentNode <= 3) {
+                    activateNode(currentNode);
+                    currentNode++;
+                } else {
+                    clearInterval(simulationInterval);
+                }
+            }, 2000);
+        }
+
+        function resetSimulation() {
+            clearInterval(simulationInterval);
+            currentNode = 0;
+            document.querySelectorAll('.time-node').forEach(n => {
+                n.classList.remove('active', 'completed');
+            });
+            document.querySelectorAll('.action-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('timelineProgress').style.width = '0%';
+        }
+
+        // Semáforo
+        function toggleStatus(card, status) {
+            document.querySelectorAll('.status-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        }
+
+        // Checklist
+        function toggleCheck(item) {
+            item.classList.toggle('checked');
+            const checkbox = item.querySelector('.check-box');
+            if (item.classList.contains('checked')) {
+                checkbox.innerHTML = '✓';
+            } else {
+                checkbox.innerHTML = '';
+            }
+        }
+
+        // Quiz
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizQuestions[currentQuestion];
+            document.getElementById('questionText').textContent = `${currentQuestion + 1}. ${q.question}`;
+            
+            const optionsHtml = q.options.map((opt, i) => `
+                <div class="option" onclick="checkAnswer(${i}, ${opt.correct})">
+                    <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+                    <div>${opt.text}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('optionsContainer').innerHTML = optionsHtml;
+            document.getElementById('quizFeedback').classList.remove('show', 'correct', 'incorrect');
+            
+            const progress = ((currentQuestion) / quizQuestions.length) * 100;
+            document.getElementById('quizProgress').style.width = `${progress}%`;
+        }
+
+        function checkAnswer(selectedIndex, isCorrect) {
+            const options = document.querySelectorAll('.option');
+            const q = quizQuestions[currentQuestion];
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (q.options[i].correct) {
+                    opt.classList.add('correct');
+                } else if (i === selectedIndex && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            const feedback = document.getElementById('quizFeedback');
+            feedback.textContent = isCorrect ? `✅ ${q.feedback}` : `❌ ${q.feedback}`;
+            feedback.classList.add('show', isCorrect ? 'correct' : 'incorrect');
+            
+            if (isCorrect) score++;
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizQuestions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2500);
+        }
+
+        function showResults() {
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            document.getElementById('quizProgress').style.width = '100%';
+            
+            let message = '';
+            let emoji = '';
+            
+            if (percentage === 100) {
+                message = '¡Perfecto! Eres un experto en automatización de tickets.';
+                emoji = '🏆';
+            } else if (percentage >= 80) {
+                message = '¡Muy bien! Casi dominas el proceso.';
+                emoji = '🌟';
+            } else if (percentage >= 60) {
+                message = 'Bien, pero repasa las reglas de oro.';
+                emoji = '👍';
+            } else {
+                message = 'Necesitas revisar el manual. ¡Tú puedes!';
+                emoji = '📚';
+            }
+            
+            document.getElementById('quizContent').innerHTML = `
+                <div class="quiz-score">
+                    <div class="score-circle">
+                        ${percentage}%
+                        <span class="score-label">aciertos</span>
+                    </div>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 1rem;">${emoji} ${message}</h2>
+                    <p style="color: #64748b; margin-bottom: 2rem;">
+                        Respondiste correctamente ${score} de ${quizQuestions.length} preguntas.
+                    </p>
+                    <button class="btn btn-primary" onclick="startQuiz()" style="justify-content: center;">
+                        🔄 Intentar de Nuevo
+                    </button>
+                </div>
+            `;
+            document.getElementById('quizFeedback').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
